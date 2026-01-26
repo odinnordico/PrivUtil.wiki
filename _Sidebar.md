@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Quick Start](Quick-Start)
 - [Configuration](Configuration)
+- [Service Configuration](Service-Configuration)
 
 **User Guide**
 
