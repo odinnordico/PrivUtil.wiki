@@ -17,13 +17,13 @@ This runs both backend and frontend tests.
 ```bash
 make test-backend
 # or
-go test -cover ./...
+go test -tags=manual -cover ./...
 ```
 
 ### View Coverage
 
 ```bash
-go test -coverprofile=coverage.out ./...
+go test -tags=manual -coverprofile=coverage.out ./...
 go tool cover -html=coverage.out -o coverage.html
 open coverage.html
 ```

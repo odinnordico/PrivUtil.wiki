@@ -2,6 +2,9 @@
 
 This guide covers all build options for PrivUtil.
 
+> [!NOTE]
+> `go install ./cmd/privutil` is disabled via build tags to prevent incomplete builds. This project requires a two-step process (build web then build Go) which is automated by the `Makefile`.
+
 ## Quick Build
 
 ```bash
@@ -60,7 +63,7 @@ For production deployments, use ldflags to set version info:
 VERSION=$(git describe --tags --always)
 BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-go build -ldflags "-X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
+go build -tags=manual -ldflags "-X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
   -o privutil ./cmd/privutil/main.go
 ```
 
@@ -77,13 +80,13 @@ Build for different platforms:
 
 ```bash
 # Linux AMD64
-GOOS=linux GOARCH=amd64 go build -o privutil-linux-amd64 ./cmd/privutil/main.go
+GOOS=linux GOARCH=amd64 go build -tags=manual -o privutil-linux-amd64 ./cmd/privutil/main.go
 
 # macOS ARM64 (Apple Silicon)
-GOOS=darwin GOARCH=arm64 go build -o privutil-darwin-arm64 ./cmd/privutil/main.go
+GOOS=darwin GOARCH=arm64 go build -tags=manual -o privutil-darwin-arm64 ./cmd/privutil/main.go
 
 # Windows
-GOOS=windows GOARCH=amd64 go build -o privutil.exe ./cmd/privutil/main.go
+GOOS=windows GOARCH=amd64 go build -tags=manual -o privutil.exe ./cmd/privutil/main.go
 ```
 
 ## Regenerate Protobuf

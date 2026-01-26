@@ -1,5 +1,9 @@
 # Installation
 
+> [!IMPORTANT]
+> **Do not use `go install` to install PrivUtil.**
+> Because this project relies on a complex build process to embed web assets, standard `go install` is not supported and will fail. Please use the methods below.
+
 ## Prerequisites
 
 | Requirement | Version | Notes                    |
@@ -8,13 +12,7 @@
 | Node.js     | 18+     | For frontend development |
 | Make        | Any     | Build automation         |
 
-### Option 1: Go Install (Easiest)
-
-```bash
-go install github.com/odinnordico/privutil/cmd/privutil@latest
-```
-
-### Option 2: Download Binary (Recommended)
+### Option 1: Download Binary (Recommended)
 
 Download the latest release from [GitHub Releases](https://github.com/odinnordico/privutil/releases).
 
