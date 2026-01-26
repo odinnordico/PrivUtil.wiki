@@ -6,7 +6,7 @@ PrivUtil can be configured via CLI flags or environment variables.
 
 | Flag          | Default  | Description                             |
 | ------------- | -------- | --------------------------------------- |
-| `--port`      | `8080`   | Port to listen on                       |
+| `--port`      | `8090`   | Port to listen on                       |
 | `--host`      | `` (all) | Host/IP to bind to                      |
 | `--log-level` | `info`   | Log verbosity: debug, info, warn, error |
 | `--version`   | -        | Print version and exit                  |
@@ -19,7 +19,7 @@ PrivUtil can be configured via CLI flags or environment variables.
 ./privutil --port 3000
 
 # Bind to localhost only
-./privutil --host 127.0.0.1 --port 8080
+./privutil --host 127.0.0.1 --port 8090
 
 # Enable debug logging
 ./privutil --log-level debug

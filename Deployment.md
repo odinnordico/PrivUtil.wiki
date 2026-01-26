@@ -18,7 +18,7 @@ scp privutil user@server:/opt/privutil/
 # Run
 ssh user@server
 cd /opt/privutil
-./privutil --port 8080
+./privutil --port 8090
 ```
 
 ### Option 2: Systemd Service
@@ -34,7 +34,7 @@ After=network.target
 Type=simple
 User=privutil
 WorkingDirectory=/opt/privutil
-ExecStart=/opt/privutil/privutil --port 8080
+ExecStart=/opt/privutil/privutil --port 8090
 Restart=always
 RestartSec=5
 
@@ -57,7 +57,7 @@ sudo systemctl status privutil
 ```bash
 docker run -d \
   --name privutil \
-  -p 8080:8080 \
+  -p 8090:8090 \
   odinnordico/privutil
 ```
 
@@ -75,7 +75,7 @@ RUN make build
 FROM alpine:latest
 WORKDIR /app
 COPY --from=builder /app/privutil .
-EXPOSE 8080
+EXPOSE 8090
 CMD ["./privutil"]
 ```
 
@@ -83,7 +83,7 @@ Build and run:
 
 ```bash
 docker build -t privutil .
-docker run -d -p 8080:8080 privutil
+docker run -d -p 8090:8090 privutil
 ```
 
 ### Option 4: Kubernetes
@@ -107,10 +107,10 @@ spec:
         - name: privutil
           image: odinnordico/privutil:latest
           ports:
-            - containerPort: 8080
+            - containerPort: 8090
           env:
             - name: PORT
-              value: "8080"
+              value: "8090"
 ---
 apiVersion: v1
 kind: Service
@@ -121,7 +121,7 @@ spec:
     app: privutil
   ports:
     - port: 80
-      targetPort: 8080
+      targetPort: 8090
   type: LoadBalancer
 ```
 
@@ -135,7 +135,7 @@ server {
     server_name privutil.example.com;
 
     location / {
-        proxy_pass http://localhost:8080;
+        proxy_pass http://localhost:8090;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -149,7 +149,7 @@ server {
 
 ```
 privutil.example.com {
-    reverse_proxy localhost:8080
+    reverse_proxy localhost:8090
 }
 ```
 
@@ -158,7 +158,7 @@ privutil.example.com {
 PrivUtil serves static files and gRPC, so a simple HTTP check works:
 
 ```bash
-curl http://localhost:8080/
+curl http://localhost:8090/
 # Returns HTML if healthy
 ```
 
@@ -182,6 +182,6 @@ Currently no built-in metrics endpoint. Consider using external monitoring.
    ./privutil --host 127.0.0.1
    ```
 
-2. **Firewall**: Restrict access to port 8080
+2. **Firewall**: Restrict access to port 8090
 
 3. **TLS**: Use a reverse proxy (Nginx, Caddy) for HTTPS

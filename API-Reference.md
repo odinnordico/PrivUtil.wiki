@@ -6,7 +6,7 @@ PrivUtil exposes a gRPC-Web API for all tool operations.
 
 - **Protocol**: gRPC-Web over HTTP
 - **Content-Type**: `application/grpc-web+proto`
-- **Default Port**: 8080
+- **Default Port**: 8090
 
 ## Service Definition
 
@@ -176,7 +176,7 @@ console.log(response.diffHtml);
 ### From Go (testing)
 
 ```go
-conn, _ := grpc.Dial("localhost:8080", grpc.WithInsecure())
+conn, _ := grpc.Dial("localhost:8090", grpc.WithInsecure())
 client := pb.NewPrivUtilServiceClient(conn)
 
 resp, _ := client.Diff(ctx, &pb.DiffRequest{

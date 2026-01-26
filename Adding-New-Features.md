@@ -192,7 +192,7 @@ make build
 ./privutil
 ```
 
-Navigate to http://localhost:8080/my-tool
+Navigate to http://localhost:8090/my-tool
 
 ## Checklist
 

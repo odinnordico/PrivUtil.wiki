@@ -11,12 +11,12 @@ Get PrivUtil running in under 5 minutes.
 Output:
 
 ```
-2026/01/23 22:00:00 Starting PrivUtil on :8080...
+2026/01/23 22:00:00 Starting PrivUtil on :8090...
 ```
 
 ## 2. Open in Browser
 
-Navigate to **http://localhost:8080**
+Navigate to **http://localhost:8090**
 
 You'll see the Dashboard with all available tools.
 
