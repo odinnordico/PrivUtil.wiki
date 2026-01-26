@@ -1,9 +1,17 @@
 # Building
 
-This guide covers all build options for PrivUtil.
+This guide covers all build options for PrivUtil across Linux, macOS, and Windows.
 
 > [!NOTE]
 > `go install ./cmd/privutil` is disabled via build tags to prevent incomplete builds. This project requires a two-step process (build web then build Go) which is automated by the `Makefile`.
+
+## Prerequisites
+
+| Platform    | Requirements                                                                                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Linux**   | `go`, `node`, `npm`, `make`, `gcc`                                                                                                                              |
+| **macOS**   | `go`, `node`, `npm`, `make` (via Xcode Command Line Tools)                                                                                                      |
+| **Windows** | `go`, `node`, `npm`, `make` (via [Chocolatey](https://community.chocolatey.org/packages/make) or [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install)) |
 
 ## Quick Build
 

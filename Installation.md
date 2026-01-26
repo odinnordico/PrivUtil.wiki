@@ -14,14 +14,32 @@
 
 ### Option 1: Download Binary (Recommended)
 
-Download the latest release from [GitHub Releases](https://github.com/odinnordico/privutil/releases).
+#### 🐧 Linux
 
-```bash
-# Linux/macOS
-curl -L https://github.com/odinnordico/privutil/releases/latest/download/privutil-linux-amd64 -o privutil
-chmod +x privutil
-./privutil
-```
+1. Download `privutil-linux-amd64.tar.gz` (or `arm64`).
+2. Extract and run:
+   ```bash
+   tar -xzf privutil-linux-amd64.tar.gz
+   chmod +x privutil
+   ./privutil
+   ```
+
+#### 🍎 macOS
+
+1. Download `privutil-darwin-arm64.tar.gz` (Apple Silicon) or `amd64` (Intel).
+2. Extract and run:
+   ```bash
+   tar -xzf privutil-darwin-arm64.tar.gz
+   chmod +x privutil
+   ./privutil
+   ```
+   _Note: You may need to allow the app in **System Settings > Privacy & Security**._
+
+#### 🪟 Windows
+
+1. Download `privutil-windows-amd64.zip`.
+2. Right-click the file and select **Extract All...**.
+3. Double-click `privutil.exe` to start.
 
 ### Option 2: Build from Source
 
