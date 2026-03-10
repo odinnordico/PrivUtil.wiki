@@ -44,6 +44,7 @@ Calculate cryptographic hashes.
 | SHA-1     | 40 chars  |
 | SHA-256   | 64 chars  |
 | SHA-512   | 128 chars |
+| Bcrypt    | ~60 chars |
 
 ### Usage
 
@@ -59,6 +60,30 @@ Calculate cryptographic hashes.
 | --------- | ------------------------------------- |
 | MD5       | `5d41402abc4b2a76b9719d911017c592`    |
 | SHA-256   | `2cf24dba5fb0a30e26e83b2ac5b9e29e...` |
+| Bcrypt    | `$2a$10$wI/zM.H...`                   |
+
+---
+
+## Number Base Converter
+
+**Location**: Sidebar → Number Base
+
+Convert arbitrarily large numbers between varying bases simultaneously in real-time.
+
+### Supported Bases
+
+| Base | Description | Example Target |
+| -- | -- | -- |
+| Decimal | Base 10 | `255` |
+| Hexadecimal | Base 16 | `FF` |
+| Binary | Base 2 | `11111111` |
+| Octal | Base 8 | `377` |
+| Base64 | Base 64 numeric representation | `/w` |
+
+### Features
+- Type any valid number to automatically convert to the remaining 4 bases.
+- Supports JavaScript `BigInt` capability for converting infinitely large numbers perfectly.
+- Invalid text safely clears the other boxes.
 
 ---
 
