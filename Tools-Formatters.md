@@ -164,3 +164,23 @@ CIDR notation: `192.168.1.0/24`
 | Host Count | 254           |
 | First Host | 192.168.1.1   |
 | Last Host  | 192.168.1.254 |
+
+---
+
+## Markdown Converter
+
+**Location**: Sidebar → Markdown
+
+Convert between Markdown and HTML.
+
+### Supported Conversions
+
+- Markdown → HTML (using [goldmark](https://github.com/yuin/goldmark))
+- HTML → Markdown (using [html-to-markdown](https://github.com/JohannesKaufmann/html-to-markdown))
+
+### Usage
+
+1. Select conversion direction (Markdown → HTML or HTML → Markdown)
+2. Paste source content
+3. Click **Convert**
+4. Copy the result
