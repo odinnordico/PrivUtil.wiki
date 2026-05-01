@@ -13,6 +13,13 @@
 - [Formatters & Converters](Tools-Formatters)
 - [Generators](Tools-Generators)
 - [Security Tools](Tools-Security)
+- [Network Tools](Features-Overview#network-tools)
+- [Encoding & Crypto](Features-Overview#encoding--crypto)
+- [Text & String](Features-Overview#text--string)
+- [Math & Units](Features-Overview#math--units)
+- [Date & Time](Features-Overview#date--time)
+- [Web & DevOps](Features-Overview#web--devops)
+- [Media Tools](Features-Overview#media-tools)
 
 **Development**
 
