@@ -26,6 +26,7 @@ PrivUtil provides 65+ developer tools organized into 11 categories. All tools ru
 | [Number Base Converter](Tools-Formatters#number-base-converter) | Decimal ↔ Hex ↔ Binary ↔ Octal ↔ Base64 |
 | [IP Calculator](Tools-Formatters#ip-calculator) | IPv4/IPv6 subnet: network, broadcast, netmask, host range, count |
 | [Markdown ↔ HTML](Tools-Formatters#markdown--html) | Bidirectional conversion |
+| [HTML/MD Viewer](Tools-Formatters#htmlmd-viewer) | Render HTML or Markdown in a sandboxed iframe with strict CSP, file upload, opt-in images |
 
 ### ⚡ Generators
 

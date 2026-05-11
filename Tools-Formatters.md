@@ -184,3 +184,50 @@ Convert between Markdown and HTML.
 2. Paste source content
 3. Click **Convert**
 4. Copy the result
+
+---
+
+## HTML/MD Viewer
+
+**Location**: Sidebar → HTML/MD Viewer (`/viewer`)
+
+Render arbitrary HTML or Markdown in an isolated preview pane. Markdown is converted server-side with goldmark, then handed to the preview iframe; HTML is rendered as-is. Designed for safely previewing untrusted snippets, README fragments, email templates, or design mock-ups.
+
+### Features
+
+- **Mode toggle**: Markdown or HTML
+- **Live preview** with debounced re-render
+- **File upload** (drag-and-drop or browse): `.html`, `.htm`, `.md`, `.markdown`, `.txt` (max 1 MB); mode auto-detected from extension
+- **Allow images** toggle (off by default) — opt-in image loading
+- **Show rendered HTML** toggle — inspect the HTML sent to the iframe
+- **Download HTML** — save the rendered document as a standalone `.html` file
+- **Load sample** / **Clear** / **Refresh** controls
+
+### Security guardrails
+
+Preview content is treated as untrusted. Defence-in-depth layers:
+
+1. **Sandboxed iframe** — `<iframe sandbox="" srcdoc="…">` with the most restrictive sandbox value. Blocks JavaScript, forms, popups, plugins, top-level navigation, and runs the document in a unique opaque origin (no access to parent storage, cookies, or the gRPC client).
+2. **Content Security Policy** — a strict `<meta http-equiv="Content-Security-Policy">` is injected into the rendered document:
+   - `default-src 'none'` — block all by default
+   - `style-src 'unsafe-inline'` — allow inline `<style>` for layout
+   - `img-src` — `'none'` by default; opt-in to `https:`/`http:`/`data:` via the toggle
+   - `font-src data:` — local data-URI fonts only
+   - `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'`
+3. **Referrer policy** — `referrerpolicy="no-referrer"` on the iframe
+4. **No external loads** — the document is delivered via `srcdoc`, never as a remote URL
+5. **Upload validation** — extension whitelist + 1 MB size cap before the content is touched
+6. **Server-side Markdown** — `MarkdownToHtml` runs in Go via goldmark; the parent React app never executes the input
+
+### Try it
+
+Paste this snippet in HTML mode to confirm the sandbox blocks scripts and the CSP blocks tracking pixels:
+
+```html
+<h1>Test</h1>
+<script>alert('xss')</script>
+<img src="https://tracker.example/pixel.gif" onerror="alert('xss')">
+<p>Hello after the blocked elements.</p>
+```
+
+The `alert` never fires, the pixel does not load (until **Allow images** is enabled), and the paragraph still renders.
