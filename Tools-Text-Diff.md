@@ -60,6 +60,7 @@ Shows real-time stats:
 - Character count
 - Word count
 - Line count
+- Byte count
 
 ### API
 
@@ -106,8 +107,9 @@ message SimilarityRequest {
 }
 
 message SimilarityResponse {
-  int32 distance = 1;
-  double similarity = 2;  // Percentage
+  int32  distance   = 1;
+  float  similarity = 2;  // 0.0 to 1.0
+  string error      = 3;
 }
 ```
 

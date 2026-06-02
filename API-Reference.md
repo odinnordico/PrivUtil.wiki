@@ -19,6 +19,7 @@ service PrivUtilService {
   rpc Base64Decode(Base64Request) returns (Base64Response);
   rpc JsonFormat(JsonFormatRequest) returns (JsonFormatResponse);
   rpc Convert(ConvertRequest) returns (ConvertResponse);
+  rpc ValidateData(ValidateRequest) returns (ValidateResponse);
   rpc GenerateUuid(UuidRequest) returns (UuidResponse);
   rpc GenerateLorem(LoremRequest) returns (LoremResponse);
   rpc CalculateHash(HashRequest) returns (HashResponse);
@@ -40,6 +41,50 @@ service PrivUtilService {
   rpc TextSimilarity(SimilarityRequest) returns (SimilarityResponse);
   rpc SqlFormat(SqlRequest) returns (SqlResponse);
   rpc IpCalc(IpRequest) returns (IpResponse);
+  rpc GeneratePassword(PasswordRequest) returns (PasswordResponse);
+  rpc GenerateRsaKeyPair(RsaKeyRequest) returns (RsaKeyResponse);
+  rpc BaseConvert(BaseConvertRequest) returns (BaseConvertResponse);
+  rpc MarkdownToHtml(TextRequest) returns (TextResponse);
+  rpc HtmlToMarkdown(TextRequest) returns (TextResponse);
+  rpc HmacGenerate(HmacRequest) returns (HmacResponse);
+  rpc OtpGenerate(OtpRequest) returns (OtpResponse);
+  rpc OtpValidate(OtpValidateRequest) returns (OtpValidateResponse);
+  rpc UlidGenerate(UlidRequest) returns (UlidResponse);
+  rpc CaesarCipher(CaesarRequest) returns (CaesarResponse);
+  rpc TextEncode(TextEncodeRequest) returns (TextEncodeResponse);
+  rpc MorseCode(MorseRequest) returns (MorseResponse);
+  rpc BasicAuthGenerate(BasicAuthRequest) returns (BasicAuthResponse);
+  rpc ChmodCalc(ChmodRequest) returns (ChmodResponse);
+  rpc Ipv4Convert(Ipv4ConvertRequest) returns (Ipv4ConvertResponse);
+  rpc Ipv4RangeExpand(Ipv4RangeRequest) returns (Ipv4RangeResponse);
+  rpc GeneratePort(PortRequest) returns (PortResponse);
+  rpc GenerateMac(MacRequest) returns (MacResponse);
+  rpc Slugify(SlugifyRequest) returns (SlugifyResponse);
+  rpc HiddenChars(HiddenCharsRequest) returns (HiddenCharsResponse);
+  rpc TextReplace(TextReplaceRequest) returns (TextReplaceResponse);
+  rpc StringObfuscate(StringObfuscateRequest) returns (StringObfuscateResponse);
+  rpc NumeronymGenerate(NumeronymRequest) returns (NumeronymResponse);
+  rpc NatoAlphabet(NatoRequest) returns (NatoResponse);
+  rpc ListProcess(ListRequest) returns (ListResponse);
+  rpc MathEval(MathEvalRequest) returns (MathEvalResponse);
+  rpc PercentageCalc(PercentageRequest) returns (PercentageResponse);
+  rpc TempConvert(TempConvertRequest) returns (TempConvertResponse);
+  rpc UnitConvert(UnitConvertRequest) returns (UnitConvertResponse);
+  rpc DateDiff(DateDiffRequest) returns (DateDiffResponse);
+  rpc LeapYear(LeapYearRequest) returns (LeapYearResponse);
+  rpc DateAdd(DateAddRequest) returns (DateAddResponse);
+  rpc DateFormat(DateFormatRequest) returns (DateFormatResponse);
+  rpc DateInfo(DateInfoRequest) returns (DateInfoResponse);
+  rpc UrlParse(UrlParseRequest) returns (UrlParseResponse);
+  rpc UserAgentParse(UserAgentParseRequest) returns (UserAgentParseResponse);
+  rpc HttpStatusSearch(HttpStatusSearchRequest) returns (HttpStatusSearchResponse);
+  rpc MimeLookup(MimeLookupRequest) returns (MimeLookupResponse);
+  rpc DockerRunToCompose(DockerRunToComposeRequest) returns (DockerRunToComposeResponse);
+  rpc GitCheatSheet(GitCheatSheetRequest) returns (GitCheatSheetResponse);
+  rpc SvgOptimize(SvgOptimizeRequest) returns (SvgOptimizeResponse);
+  rpc ExifRead(ExifReadRequest) returns (ExifReadResponse);
+  rpc FileToBase64(FileToBase64Request) returns (FileToBase64Response);
+  rpc Base64ToFile(Base64ToFileRequest) returns (Base64ToFileResponse);
   rpc TokenCount(TokenCountRequest) returns (TokenCountResponse);
   rpc SpellCheck(SpellCheckRequest) returns (SpellCheckResponse);
   rpc SpellLanguages(SpellLanguagesRequest) returns (SpellLanguagesResponse);
@@ -70,11 +115,14 @@ Encode or decode Base64 strings.
 ```protobuf
 message Base64Request {
   string text = 1;
+  bytes  raw  = 3;  // binary input for file encode
 }
 
 message Base64Response {
-  string text = 1;
-  string error = 2;
+  string text      = 1;  // base64 string (encode output)
+  string error     = 2;
+  bytes  data      = 3;  // decoded binary (decode output)
+  string mime_type = 4;  // detected MIME type of decoded data
 }
 ```
 
@@ -85,25 +133,40 @@ Format or minify JSON.
 ```protobuf
 message JsonFormatRequest {
   string text = 1;
-  string indent = 2;  // "2", "4", "tab", "min"
+  string indent = 2;     // "2", "4", "tab", or "min" (minify)
+  bool   sort_keys = 3;
+}
+
+message JsonFormatResponse {
+  string text = 1;
+  string error = 2;
 }
 ```
 
 ### Convert
 
-Convert between JSON, YAML, XML.
+Convert between JSON, YAML, XML, TOML, and CSV.
 
 ```protobuf
 enum DataFormat {
   JSON = 0;
   YAML = 1;
-  XML = 2;
+  XML  = 2;
+  TOML = 3;
+  CSV  = 4;
 }
 
 message ConvertRequest {
-  string data = 1;
+  string     data          = 1;
   DataFormat source_format = 2;
   DataFormat target_format = 3;
+  string     csv_delimiter = 4;  // single character; defaults to ","
+  bool       csv_no_header = 5;  // if true, CSV rows are arrays instead of objects
+}
+
+message ConvertResponse {
+  string data = 1;
+  string error = 2;
 }
 ```
 
@@ -113,10 +176,11 @@ Generate UUIDs.
 
 ```protobuf
 message UuidRequest {
-  int32 count = 1;
-  string version = 2;  // "v1", "v4"
-  bool hyphen = 3;
-  bool uppercase = 4;
+  bool   hyphen    = 1;
+  bool   uppercase = 2;
+  int32  count     = 3;
+  string version   = 4;  // "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8"
+  string namespace = 5;  // for v3, v5, v8: "dns", "url", "oid", "x500" (default "dns")
 }
 
 message UuidResponse {
@@ -134,11 +198,10 @@ message TimeRequest {
 }
 
 message TimeResponse {
-  int64 unix = 1;
-  int64 unix_milli = 2;
-  string iso = 3;
-  string human = 4;
-  // ... more formats
+  int64  unix  = 1;
+  string utc   = 2;
+  string local = 3;
+  string iso   = 4;
 }
 ```
 
@@ -152,13 +215,13 @@ message IpRequest {
 }
 
 message IpResponse {
-  string network = 1;
+  string network   = 1;
   string broadcast = 2;
-  string netmask = 3;
-  int64 host_count = 4;
-  string first_host = 5;
-  string last_host = 6;
-  string error = 7;
+  string netmask   = 3;
+  string first_ip  = 4;
+  string last_ip   = 5;
+  int64  num_hosts = 6;
+  string error     = 7;
 }
 ```
 
