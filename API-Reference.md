@@ -40,6 +40,9 @@ service PrivUtilService {
   rpc TextSimilarity(SimilarityRequest) returns (SimilarityResponse);
   rpc SqlFormat(SqlRequest) returns (SqlResponse);
   rpc IpCalc(IpRequest) returns (IpResponse);
+  rpc TokenCount(TokenCountRequest) returns (TokenCountResponse);
+  rpc SpellCheck(SpellCheckRequest) returns (SpellCheckResponse);
+  rpc SpellLanguages(SpellLanguagesRequest) returns (SpellLanguagesResponse);
 }
 ```
 
@@ -156,6 +159,84 @@ message IpResponse {
   string first_host = 5;
   string last_host = 6;
   string error = 7;
+}
+```
+
+### TokenCount
+
+Count tokens for text across model tokenizers (all offline). With `strategy`
+empty, every strategy is returned; set it to a strategy id to return just one.
+
+```protobuf
+message TokenCountRequest {
+  string text     = 1;
+  string strategy = 2;  // optional: strategy id filter (empty = return all)
+}
+
+message TokenStrategy {
+  string          name     = 1;  // strategy id
+  string          label    = 2;  // human-friendly name
+  int32           count    = 3;
+  repeated string sample   = 4;  // first N tokens as preview (capped at 200)
+  bool            exact    = 5;  // true = exact BPE tokenization, false = heuristic estimate
+  string          encoding = 6;  // underlying encoding used (e.g. "o200k_base")
+  string          group    = 7;  // "openai" | "anthropic" | "meta" | "google" | "mistral" | "classic"
+}
+
+message TokenCountResponse {
+  repeated TokenStrategy strategies  = 1;
+  int32                  char_count  = 2;
+  int32                  byte_count  = 3;
+  string                 error       = 4;
+}
+```
+
+### SpellCheck
+
+Run the offline spell- and grammar-checking engine over text. Offsets and
+lengths are rune-based. Input is capped at 100,000 characters.
+
+```protobuf
+message SpellCheckRequest {
+  string text     = 1;
+  string language = 2;  // language code, e.g. "en", "es" (default "en")
+}
+
+message SpellIssue {
+  string          id             = 1;   // stable id for this issue within the response
+  int32           offset         = 2;   // rune offset of the flagged span in text
+  int32           length         = 3;   // rune length of the flagged span
+  string          text           = 4;   // the flagged substring
+  string          type           = 5;   // "spelling" | "grammar" | "punctuation" | "style"
+  string          rule           = 6;   // rule identifier
+  string          message        = 7;   // human-readable description
+  repeated string replacements   = 8;   // suggested corrections (may be empty)
+  string          context        = 9;   // surrounding text snippet
+  int32           context_offset = 10;  // rune offset of the flagged span within context
+}
+
+message SpellCheckResponse {
+  repeated SpellIssue issues     = 1;
+  string              language   = 2;   // resolved language code
+  int32               word_count = 3;
+  string              error      = 4;
+}
+```
+
+### SpellLanguages
+
+List the languages supported by the offline engine.
+
+```protobuf
+message SpellLanguagesRequest {}
+
+message SpellLanguage {
+  string code  = 1;
+  string label = 2;
+}
+
+message SpellLanguagesResponse {
+  repeated SpellLanguage languages = 1;
 }
 ```
 
