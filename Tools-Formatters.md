@@ -86,12 +86,15 @@ Convert between color formats.
 
 ### Supported Formats
 
-| Format    | Example              |
-| --------- | -------------------- |
-| HEX       | `#3b82f6`            |
-| Short HEX | `#f00`               |
-| RGB       | `rgb(59, 130, 246)`  |
-| HSL       | `hsl(217, 91%, 60%)` |
+**Input** accepts HEX (6- or 3-digit) or RGB; **HSL is produced as output only**
+(you can't paste an `hsl(...)` value as input).
+
+| Format    | Example              | Direction     |
+| --------- | -------------------- | ------------- |
+| HEX       | `#3b82f6`            | input, output |
+| Short HEX | `#f00`               | input         |
+| RGB       | `rgb(59, 130, 246)`  | input, output |
+| HSL       | `hsl(217, 91%, 60%)` | output only   |
 
 ### Features
 

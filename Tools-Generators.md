@@ -8,12 +8,13 @@ Generate Universally Unique Identifiers.
 
 ### Options
 
-| Option    | Description                         |
-| --------- | ----------------------------------- |
-| Count     | Number of UUIDs to generate (1-100) |
-| Version   | v1 (time-based) or v4 (random)      |
-| Hyphens   | Include `-` separators              |
-| Uppercase | Output in uppercase                 |
+| Option    | Description                                                                       |
+| --------- | --------------------------------------------------------------------------------- |
+| Count     | Number of UUIDs to generate (1-100)                                               |
+| Version   | v1, v2, v3, v4 (default), v5, v6, v7, v8                                           |
+| Namespace | For name-based versions (v3/v5/v8): DNS, URL, OID, or X.500                        |
+| Hyphens   | Include `-` separators                                                            |
+| Uppercase | Output in uppercase                                                               |
 
 ### Example Outputs
 
@@ -52,6 +53,9 @@ Calculate cryptographic hashes.
 2. Select algorithm
 3. View hash
 
+For **Bcrypt**, a **Cost** control sets the work factor (default 10). The server
+clamps the effective cost to a maximum of **15** to bound CPU usage.
+
 ### Example
 
 **Input:** `hello`
@@ -61,6 +65,27 @@ Calculate cryptographic hashes.
 | MD5       | `5d41402abc4b2a76b9719d911017c592`    |
 | SHA-256   | `2cf24dba5fb0a30e26e83b2ac5b9e29e...` |
 | Bcrypt    | `$2a$10$wI/zM.H...`                   |
+
+---
+
+## RSA Key Pair Generator
+
+**Location**: Sidebar → Generators → RSA Keys
+
+Generate an RSA key pair entirely offline (`crypto/rand`).
+
+### Options
+
+| Option   | Description                                              |
+| -------- | ------------------------------------------------------- |
+| Key size | Bits — UI offers 1024 / 2048 / 4096 (default 2048)      |
+
+### Output
+
+- **Private key**: PEM, PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`)
+- **Public key**: PEM, PKIX (`-----BEGIN PUBLIC KEY-----`)
+
+The server accepts sizes from 1024 to 8192 bits.
 
 ---
 

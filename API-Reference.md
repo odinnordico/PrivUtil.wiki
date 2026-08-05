@@ -1,12 +1,15 @@
 # API Reference
 
-PrivUtil exposes a gRPC-Web API for all tool operations.
+PrivUtil exposes a [Connect](https://connectrpc.com/) API (connect-go) for all
+tool operations. The single handler is served over h2c and speaks the Connect,
+gRPC, and gRPC-Web protocols on the same path; the bundled web client uses
+gRPC-Web (`nice-grpc-web`).
 
 ## Protocol
 
-- **Protocol**: gRPC-Web over HTTP
-- **Content-Type**: `application/grpc-web+proto`
+- **Protocol**: Connect / gRPC / gRPC-Web (connect-go, over h2c)
 - **Default Port**: 8090
+- **Path**: `/privutil.PrivUtilService/<Method>`
 
 ## Service Definition
 
@@ -88,7 +91,19 @@ service PrivUtilService {
   rpc TokenCount(TokenCountRequest) returns (TokenCountResponse);
   rpc SpellCheck(SpellCheckRequest) returns (SpellCheckResponse);
   rpc SpellLanguages(SpellLanguagesRequest) returns (SpellLanguagesResponse);
+  rpc GetCustomWords(GetCustomWordsRequest) returns (CustomWordsResponse);
+  rpc AddCustomWords(AddCustomWordsRequest) returns (CustomWordsResponse);
+  rpc RemoveCustomWord(RemoveCustomWordRequest) returns (CustomWordsResponse);
 }
+```
+
+The spellchecker custom-dictionary RPCs share one response shape:
+
+```protobuf
+message AddCustomWordsRequest    { repeated string words = 1; }
+message RemoveCustomWordRequest  { string word = 1; }
+message GetCustomWordsRequest    {}
+message CustomWordsResponse      { repeated string words = 1; string error = 2; }
 ```
 
 ## Method Reference

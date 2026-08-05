@@ -11,7 +11,7 @@ PrivUtil provides 65+ developer tools organized into 11 categories. All tools ru
 | [Diff Utility](Tools-Text-Diff#diff-utility) | Visual text comparison with syntax highlighting |
 | [Text Tools](Tools-Text-Diff#text-tools) | Sort, dedupe, reverse, trim, inspect line/word/byte count |
 | [Similarity](Tools-Text-Diff#similarity) | Levenshtein distance and similarity percentage |
-| [Spell & Grammar Checker](Tools-Text-Diff#spell--grammar-checker) | Fully offline spelling + grammar/punctuation checking; English and Latin American Spanish; inline wavy underlines with one-click fixes |
+| [Spell & Grammar Checker](Tools-Text-Diff#spell--grammar-checker) | Fully offline spelling + grammar/punctuation checking; English and Latin American Spanish; inline wavy underlines with one-click fixes; persistent custom dictionary (add words that are never flagged again) |
 | [Token Counter](Tools-Text-Diff#token-counter) | Offline LLM token counter; exact BPE for OpenAI, heuristic estimates for Claude/Llama 3/Gemini/Mistral, plus classic tokenizers; side-by-side comparison |
 
 ### 🔄 Formatters & Converters
@@ -44,7 +44,7 @@ PrivUtil provides 65+ developer tools organized into 11 categories. All tools ru
 
 | Tool | Description |
 | ---- | ----------- |
-| [Base64](Tools-Security#base64) | Encode/decode strings |
+| [Base64](Tools-Security#base64) | Encode text or files; decode raw or data-URI input with MIME-aware inline preview (text, image, PDF, audio, video, binary) |
 | [URL Encoder/Decoder](Tools-Security#url-encoder) | Percent-encoding |
 | [HTML Entity Encoder/Decoder](Tools-Security#html-entities) | Named and numeric entities |
 | [JWT Debugger](Tools-Security#jwt-debugger) | Decode header and payload; highlights expiration |

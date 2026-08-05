@@ -11,7 +11,7 @@ Get PrivUtil running in under 5 minutes.
 Output:
 
 ```
-2026/01/23 22:00:00 Starting PrivUtil on :8090...
+2026/01/23 22:00:00 Starting PrivUtil on 127.0.0.1:8090...
 ```
 
 ## 2. Open in Browser

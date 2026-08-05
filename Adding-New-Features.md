@@ -41,7 +41,9 @@ make proto
 
 ## Step 2: Implement Backend Handler
 
-Edit `internal/api/grpc_server.go`:
+Add the method to the appropriate domain-grouped `internal/api/*_handlers.go`
+file (e.g. `text_handlers.go`), then add the matching adapter method in
+`internal/api/connect_adapter.go`:
 
 ```go
 func (s *Server) MyTool(ctx context.Context, req *pb.MyToolRequest) (*pb.MyToolResponse, error) {
@@ -64,7 +66,7 @@ func processMyTool(input string) string {
 
 ## Step 3: Add Backend Tests
 
-Edit `internal/api/grpc_server_test.go`:
+Add a `_test.go` alongside your handler (e.g. `internal/api/text_handlers_test.go`):
 
 ```go
 func TestMyTool(t *testing.T) {

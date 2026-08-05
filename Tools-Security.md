@@ -4,9 +4,11 @@
 
 **Location**: Sidebar → Base64 Tool
 
-Encode and decode Base64 strings.
+Encode and decode Base64, with a MIME-aware inline preview of decoded content.
 
 ### Encode
+
+Encode typed text, or **Upload file** to Base64-encode raw bytes of any file:
 
 ```
 Input:  hello world
@@ -15,14 +17,24 @@ Output: aGVsbG8gd29ybGQ=
 
 ### Decode
 
-```
-Input:  aGVsbG8gd29ybGQ=
-Output: hello world
-```
+Accepts a raw Base64 string **or** a `data:<mime>;base64,…` data URI, and is
+lenient about the variant (standard, URL-safe, with or without padding). The
+server detects the content type and the tool renders the decoded bytes inline:
+
+| Detected type            | Rendered as                                             |
+| ------------------------ | ------------------------------------------------------- |
+| text / JSON / XML        | read-only text area with **Copy**                       |
+| image/\*                 | inline image preview                                    |
+| application/pdf          | embedded PDF viewer (iframe)                            |
+| audio/\*                 | `<audio>` player                                        |
+| video/\*                 | `<video>` player                                        |
+| binary / gRPC / unknown  | text-decoded inline **up to 5 MB** (larger → download)  |
+
+Every non-text result also offers a **Download** button.
 
 ### Error Handling
 
-Invalid Base64 input shows error message.
+Input that isn't valid Base64 in any variant shows an error message.
 
 ---
 
@@ -58,7 +70,7 @@ Encode/decode HTML entities.
 
 ```
 Input:  <script>alert('xss')</script>
-Output: &lt;script&gt;alert(&apos;xss&apos;)&lt;/script&gt;
+Output: &lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;
 ```
 
 ### Decode
@@ -128,10 +140,8 @@ Parse X.509 PEM certificates.
 
 - Subject
 - Issuer
-- Serial Number
 - Valid From/To
-- Signature Algorithm
-- Subject Alternative Names
+- Subject Alternative Names (DNS names)
 
 ---
 

@@ -2,6 +2,10 @@
 
 This guide covers all build options for PrivUtil across Linux, macOS, and Windows.
 
+> The Go build is CGO-free (`CGO_ENABLED=0`), so no C compiler is required. Always
+> build through the `Makefile` — a bare `go build ./cmd/privutil` fails because the
+> `//go:embed` of the frontend needs `web/dist` to be built and copied first.
+
 > [!NOTE]
 > `go install ./cmd/privutil` is disabled via build tags to prevent incomplete builds. This project requires a two-step process (build web then build Go) which is automated by the `Makefile`.
 
@@ -9,7 +13,7 @@ This guide covers all build options for PrivUtil across Linux, macOS, and Window
 
 | Platform    | Requirements                                                                                                                                                    |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Linux**   | `go`, `node`, `npm`, `make`, `gcc`                                                                                                                              |
+| **Linux**   | `go`, `node`, `npm`, `make`                                                                                                                                     |
 | **macOS**   | `go`, `node`, `npm`, `make` (via Xcode Command Line Tools)                                                                                                      |
 | **Windows** | `go`, `node`, `npm`, `make` (via [Chocolatey](https://community.chocolatey.org/packages/make) or [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install)) |
 
@@ -65,36 +69,35 @@ make clean
 
 ## Production Build
 
-For production deployments, use ldflags to set version info:
+The `Makefile` stamps the version and build date into the binary via ldflags.
+Override the version explicitly for a release build:
 
 ```bash
-VERSION=$(git describe --tags --always)
-BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-
-go build -tags=manual -ldflags "-X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-  -o privutil ./cmd/privutil/main.go
+make build BUILD_VERSION="$(git describe --tags --always)"
 ```
 
 Check version:
 
 ```bash
 ./privutil --version
-# PrivUtil v1.0.0 (built 2026-01-23T22:00:00Z)
+# PrivUtil v1.6.0 (built 2026-01-23)
 ```
 
 ## Cross-Compilation
 
-Build for different platforms:
+Build for different platforms by passing `GOOS`/`GOARCH` to `make build` (this is
+how the release workflow builds each target). Each run produces `./privutil`
+(`privutil.exe` on Windows), so rename between builds:
 
 ```bash
 # Linux AMD64
-GOOS=linux GOARCH=amd64 go build -tags=manual -o privutil-linux-amd64 ./cmd/privutil/main.go
+GOOS=linux GOARCH=amd64 make build && mv privutil privutil-linux-amd64
 
 # macOS ARM64 (Apple Silicon)
-GOOS=darwin GOARCH=arm64 go build -tags=manual -o privutil-darwin-arm64 ./cmd/privutil/main.go
+GOOS=darwin GOARCH=arm64 make build && mv privutil privutil-darwin-arm64
 
 # Windows
-GOOS=windows GOARCH=amd64 go build -tags=manual -o privutil.exe ./cmd/privutil/main.go
+GOOS=windows GOARCH=amd64 make build   # produces privutil.exe
 ```
 
 ## Regenerate Protobuf
@@ -107,7 +110,8 @@ make proto
 
 This regenerates:
 
-- `proto/*.pb.go` - Go server stubs
+- `proto/privutil.pb.go` - Go message types
+- `proto/protoconnect/privutil.connect.go` - connect-go service bindings
 - `web/src/proto/*.ts` - TypeScript client
 
 ## Troubleshooting
@@ -115,7 +119,7 @@ This regenerates:
 ### Frontend build fails
 
 ```bash
-cd web && npm install
+cd web && npm ci
 ```
 
 ### Missing dependencies

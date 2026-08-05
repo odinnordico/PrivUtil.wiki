@@ -8,8 +8,8 @@
 
 | Requirement | Version | Notes                    |
 | ----------- | ------- | ------------------------ |
-| Go          | 1.21+   | For building from source |
-| Node.js     | 18+     | For frontend development |
+| Go          | 1.26+   | For building from source |
+| Node.js     | 22+     | For frontend development |
 | Make        | Any     | Build automation         |
 
 ### Option 1: Download Binary (Recommended)

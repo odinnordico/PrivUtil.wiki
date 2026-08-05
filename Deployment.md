@@ -34,6 +34,7 @@ After=network.target
 Type=simple
 User=privutil
 WorkingDirectory=/opt/privutil
+Environment=CUSTOM_DICT=/opt/privutil/custom-dictionary.txt
 ExecStart=/opt/privutil/privutil --port 8090
 Restart=always
 RestartSec=5
@@ -54,36 +55,36 @@ sudo systemctl status privutil
 
 #### Using Pre-built Image
 
+The official multi-arch image (linux/amd64 + linux/arm64) is published to GHCR.
+It runs as a non-root user, sets `HOST=0.0.0.0`, and stores the spellchecker
+custom dictionary under `/data` — mount a named volume to persist it:
+
 ```bash
 docker run -d \
   --name privutil \
   -p 8090:8090 \
-  odinnordico/privutil
+  -v privutil-data:/data \
+  ghcr.io/odinnordico/privutil:latest
 ```
 
-#### Building Custom Image
+The image is cosign keyless-signed and ships an SBOM and SLSA provenance:
 
-Create `Dockerfile`:
-
-```dockerfile
-FROM golang:1.21-alpine AS builder
-WORKDIR /app
-COPY . .
-RUN apk add --no-cache nodejs npm make
-RUN make build
-
-FROM alpine:latest
-WORKDIR /app
-COPY --from=builder /app/privutil .
-EXPOSE 8090
-CMD ["./privutil"]
+```bash
+cosign verify ghcr.io/odinnordico/privutil:latest \
+  --certificate-identity-regexp 'https://github.com/odinnordico/PrivUtil/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Build and run:
+#### Building a Custom Image
+
+Prefer the maintained multi-stage `Dockerfile` in the repository root — it builds
+the frontend, embeds it, cross-compiles a CGO-free binary, runs as a non-root
+user with a `HEALTHCHECK`, and sets `ENV HOST=0.0.0.0` (required so a container
+is reachable through `-p`, since the binary otherwise binds loopback):
 
 ```bash
 docker build -t privutil .
-docker run -d -p 8090:8090 privutil
+docker run -d -p 8090:8090 -v privutil-data:/data privutil
 ```
 
 ### Option 4: Kubernetes
@@ -105,12 +106,25 @@ spec:
     spec:
       containers:
         - name: privutil
-          image: odinnordico/privutil:latest
+          image: ghcr.io/odinnordico/privutil:latest
           ports:
             - containerPort: 8090
           env:
             - name: PORT
               value: "8090"
+            # The image already sets HOST=0.0.0.0. If reached via a Service DNS
+            # name or Ingress host, add those to the Host-header allowlist:
+            - name: ALLOWED_HOSTS
+              value: "privutil,privutil.default.svc.cluster.local"
+            - name: CUSTOM_DICT
+              value: "/data/custom-dictionary.txt"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: privutil-data
 ---
 apiVersion: v1
 kind: Service
@@ -153,9 +167,18 @@ privutil.example.com {
 }
 ```
 
+> **Host-header allowlist behind a proxy.** PrivUtil rejects any `Host` header
+> not in its allowlist (a DNS-rebinding defense). A proxy forwarding the public
+> host (nginx `proxy_set_header Host $host`, Caddy by default) will send
+> `privutil.example.com`, which is rejected with `403`. Fix it by either adding
+> the public host to the allowlist (`ALLOWED_HOSTS=privutil.example.com`) or
+> rewriting the upstream `Host` to `localhost` (e.g. nginx
+> `proxy_set_header Host localhost;`).
+
 ## Health Checks
 
-PrivUtil serves static files and gRPC, so a simple HTTP check works:
+PrivUtil serves the embedded SPA and its connect/gRPC RPCs on the same port, so a
+simple HTTP GET works (the official image already includes a `HEALTHCHECK`):
 
 ```bash
 curl http://localhost:8090/
@@ -176,12 +199,16 @@ Currently no built-in metrics endpoint. Consider using external monitoring.
 
 ## Security Considerations
 
-1. **Network**: Bind to localhost if not public-facing
+1. **Network**: The binary binds loopback (`127.0.0.1`) by default. Exposing it
+   requires `--host 0.0.0.0` **and** listing the reachable host name(s) in
+   `--allowed-hosts` / `ALLOWED_HOSTS` (the Host-header allowlist blocks
+   everything else, including DNS-rebinding). CORS is scoped to the allowlisted
+   hosts and a strict CSP is sent — there is no wildcard access.
 
-   ```bash
-   ./privutil --host 127.0.0.1
-   ```
+2. **Firewall**: Restrict access to port 8090.
 
-2. **Firewall**: Restrict access to port 8090
+3. **TLS**: Use a reverse proxy (Nginx, Caddy) for HTTPS (see the Host-header
+   note above).
 
-3. **TLS**: Use a reverse proxy (Nginx, Caddy) for HTTPS
+4. **Supply chain**: Release images are cosign keyless-signed and ship an SBOM
+   and SLSA provenance — verify with `cosign verify` (see above) before deploying.

@@ -4,39 +4,57 @@ PrivUtil can be configured via CLI flags or environment variables.
 
 ## CLI Flags
 
-| Flag          | Default  | Description                             |
-| ------------- | -------- | --------------------------------------- |
-| `--port`      | `8090`   | Port to listen on                       |
-| `--host`      | `` (all) | Host/IP to bind to                      |
-| `--log-level` | `info`   | Log verbosity: debug, info, warn, error |
-| `--version`   | -        | Print version and exit                  |
-| `--help`      | -        | Show help message                       |
+| Flag              | Default                                            | Description                                                        |
+| ----------------- | -------------------------------------------------- | ----------------------------------------------------------------- |
+| `--port`          | `8090`                                             | Port to listen on                                                 |
+| `--host`          | `127.0.0.1`                                         | Host/IP to bind to (loopback; use `0.0.0.0` for all interfaces)   |
+| `--allowed-hosts` | `` (empty)                                          | Comma-separated extra `Host` header values to accept (LAN/domain) |
+| `--custom-dict`   | `<user-config-dir>/privutil/custom-dictionary.txt` | Spellchecker custom-dictionary file (empty disables persistence)  |
+| `--log-level`     | `info`                                             | Log verbosity: `debug` or `info` only                             |
+| `--version`       | -                                                  | Print version and exit                                            |
+| `--help`          | -                                                  | Show help message                                                 |
+
+> Only `debug` and `info` are valid log levels; any other value aborts startup.
 
 ### Examples
 
 ```bash
-# Run on custom port
+# Run on custom port (binds loopback by default)
 ./privutil --port 3000
-
-# Bind to localhost only
-./privutil --host 127.0.0.1 --port 8090
 
 # Enable debug logging
 ./privutil --log-level debug
 
-# Combine options
-./privutil --host 0.0.0.0 --port 9000 --log-level info
+# Expose on a LAN: bind all interfaces AND allow the reachable host name(s)
+./privutil --host 0.0.0.0 --allowed-hosts my-host.local,192.168.1.10 --port 9000
 ```
+
+## Host-Header Allowlist
+
+By default the server only accepts requests whose `Host` header is `localhost`,
+`127.0.0.1`, `::1`, or the configured `--host` value — a defense against
+DNS-rebinding attacks. Any other `Host` gets `403 Forbidden`. When binding to
+`0.0.0.0` for LAN or custom-domain access, add the reachable host name(s) to
+`--allowed-hosts` / `ALLOWED_HOSTS`.
+
+## Custom Dictionary
+
+The spell checker persists user-added words to the `--custom-dict` /
+`CUSTOM_DICT` file (default `<user-config-dir>/privutil/custom-dictionary.txt`,
+e.g. `~/.config/privutil/custom-dictionary.txt`). Set an empty value to keep the
+dictionary in memory only.
 
 ## Environment Variables
 
 Environment variables serve as fallbacks when flags aren't provided.
 
-| Variable    | CLI Equivalent |
-| ----------- | -------------- |
-| `PORT`      | `--port`       |
-| `HOST`      | `--host`       |
-| `LOG_LEVEL` | `--log-level`  |
+| Variable        | CLI Equivalent    |
+| --------------- | ----------------- |
+| `PORT`          | `--port`          |
+| `HOST`          | `--host`          |
+| `ALLOWED_HOSTS` | `--allowed-hosts` |
+| `CUSTOM_DICT`   | `--custom-dict`   |
+| `LOG_LEVEL`     | `--log-level`     |
 
 ### Example
 

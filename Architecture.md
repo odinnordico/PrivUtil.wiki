@@ -12,13 +12,13 @@ PrivUtil is built with a clean separation between frontend and backend.
 │  │   Dashboard │ Components │ gRPC-Web Client          ││
 │  └─────────────────────────────────────────────────────┘│
 └─────────────────────────────────────────────────────────┘
-                           │ HTTP/gRPC-Web
+                           │ HTTP (Connect / gRPC-Web)
                            ▼
 ┌─────────────────────────────────────────────────────────┐
 │                   Go Backend                             │
 │  ┌──────────────────────┐  ┌──────────────────────────┐ │
-│  │   HTTP Server        │  │    gRPC Server           │ │
-│  │   (static files)     │  │    (API handlers)        │ │
+│  │   HTTP Server        │  │  Connect handler (h2c)   │ │
+│  │   (SPA + middleware) │  │    (API handlers)        │ │
 │  └──────────────────────┘  └──────────────────────────┘ │
 │  ┌──────────────────────────────────────────────────────┐│
 │  │                 Embedded Assets                      ││
@@ -34,13 +34,17 @@ privutil/
 ├── cmd/privutil/           # Application entry point
 │   └── main.go             # CLI flags, server startup
 ├── internal/
-│   ├── api/                # gRPC service implementation
-│   │   ├── grpc_server.go  # All RPC handlers
-│   │   └── grpc_server_test.go
-│   └── server/             # HTTP/gRPC-Web wrapper
-│       └── server.go       # Static file serving, routing
+│   ├── api/                # Service implementation
+│   │   ├── server.go       # Server type + NewServer (functional options)
+│   │   ├── connect_adapter.go  # adapts *Server to the connect handler
+│   │   ├── *_handlers.go   # domain-grouped RPC handlers
+│   │   ├── custom_dict.go  # spellchecker custom dictionary
+│   │   └── recovery.go     # panic-recovery interceptor
+│   └── server/             # HTTP server (connect over h2c)
+│       └── server.go       # SPA serving, Host allowlist, CORS, CSP
 ├── proto/                  # Protocol Buffer definitions
-│   └── privutil.proto      # Service and message definitions
+│   ├── privutil.proto      # Service and message definitions
+│   └── protoconnect/       # generated connect-go bindings
 ├── web/                    # React frontend
 │   ├── src/
 │   │   ├── components/     # UI components per tool
@@ -58,9 +62,9 @@ privutil/
 
 ### Backend
 
-- **Go 1.21+**: Main language
-- **gRPC**: High-performance RPC framework
-- **grpc-web**: Browser-compatible gRPC wrapper
+- **Go 1.26+**: Main language
+- **connect-go (`connectrpc.com/connect`)**: RPC framework — one handler serves Connect, gRPC, and gRPC-Web
+- **h2c**: cleartext HTTP/2 so native gRPC clients work without TLS
 - **embed**: Static file embedding
 
 ### Frontend
@@ -77,9 +81,11 @@ privutil/
 
 ## Request Flow
 
-1. User interacts with React component
-2. Component calls gRPC-Web client method
-3. Request goes to Go backend via HTTP
-4. `grpcweb.WrapServer` translates to native gRPC
-5. Handler in `grpc_server.go` processes request
-6. Response returns through the same path
+1. User interacts with a React component
+2. The component calls a `nice-grpc-web` client method
+3. The request hits the Go HTTP server and passes through the Host-header
+   allowlist, allowlist-scoped CORS, and CSP/security-header middleware
+4. The connect handler (served over h2c) routes it to the matching adapter
+   method in `connect_adapter.go`
+5. The handler in the relevant `internal/api/*_handlers.go` processes the request
+6. The response returns through the same path

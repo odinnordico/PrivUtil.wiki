@@ -14,7 +14,7 @@ Compare two texts and visualize differences.
 
 ### Features
 
-- Side-by-side comparison
+- Two input panes, with a single inline (unified) highlighted result
 - Additions highlighted in green
 - Deletions highlighted in red
 - Based on diff-match-patch algorithm
@@ -162,6 +162,21 @@ Each issue is classified as **spelling**, **grammar**, **punctuation**, or **sty
 4. The **Suggestions** side panel lists every issue, lets you jump to it in the
    text, apply a replacement, or ignore it
 
+### Custom Dictionary
+
+Words you add to the custom dictionary are never flagged as misspelled. The
+dictionary is **server-side, persisted, and shared across all languages**.
+
+- On any spelling issue, click **Add to dictionary** (in the suggestion card or
+  the popover) — the word un-flags immediately and won't be flagged again.
+- The **Custom dictionary (N)** panel lists your words; add one via the input or
+  remove any with its ✕.
+- Words are stored lowercased and matched case-insensitively; caps of **10,000
+  words** and **64 characters** per word apply, and control characters are rejected.
+- Persistence path is set by the `-custom-dict` / `CUSTOM_DICT` flag (default
+  `<user-config-dir>/privutil/custom-dictionary.txt`); an empty value keeps it in
+  memory only. See [Configuration](Configuration#custom-dictionary).
+
 ### Notes
 
 - Issue offsets and lengths are **rune-based** (code points), so corrections map
@@ -174,6 +189,14 @@ Each issue is classified as **spelling**, **grammar**, **punctuation**, or **sty
 ```protobuf
 rpc SpellCheck(SpellCheckRequest) returns (SpellCheckResponse);
 rpc SpellLanguages(SpellLanguagesRequest) returns (SpellLanguagesResponse);
+rpc GetCustomWords(GetCustomWordsRequest) returns (CustomWordsResponse);
+rpc AddCustomWords(AddCustomWordsRequest) returns (CustomWordsResponse);
+rpc RemoveCustomWord(RemoveCustomWordRequest) returns (CustomWordsResponse);
+
+message AddCustomWordsRequest   { repeated string words = 1; }
+message RemoveCustomWordRequest { string word = 1; }
+message GetCustomWordsRequest   {}
+message CustomWordsResponse     { repeated string words = 1; string error = 2; }
 
 message SpellCheckRequest {
   string text     = 1;
