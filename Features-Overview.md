@@ -8,7 +8,7 @@ PrivUtil provides 65+ developer tools organized into 11 categories. All tools ru
 
 | Tool | Description |
 | ---- | ----------- |
-| [Diff Utility](Tools-Text-Diff#diff-utility) | Visual text comparison with syntax highlighting |
+| [Diff Utility](Tools-Text-Diff#diff-utility) | Compare pasted text or uploaded files; readable text diffed inline, binary files compared by SHA-256 checksum |
 | [Text Tools](Tools-Text-Diff#text-tools) | Sort, dedupe, reverse, trim, inspect line/word/byte count |
 | [Similarity](Tools-Text-Diff#similarity) | Levenshtein distance and similarity percentage |
 | [Spell & Grammar Checker](Tools-Text-Diff#spell--grammar-checker) | Fully offline spelling + grammar/punctuation checking; English and Latin American Spanish; inline wavy underlines with one-click fixes; persistent custom dictionary (add words that are never flagged again) |

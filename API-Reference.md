@@ -18,6 +18,7 @@ All methods are defined in `proto/privutil.proto`.
 ```protobuf
 service PrivUtilService {
   rpc Diff(DiffRequest) returns (DiffResponse);
+  rpc DiffFiles(DiffFilesRequest) returns (DiffFilesResponse);
   rpc Base64Encode(Base64Request) returns (Base64Response);
   rpc Base64Decode(Base64Request) returns (Base64Response);
   rpc JsonFormat(JsonFormatRequest) returns (JsonFormatResponse);

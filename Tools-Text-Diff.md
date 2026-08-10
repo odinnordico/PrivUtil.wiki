@@ -4,25 +4,31 @@
 
 **Location**: Sidebar → Diff Utility
 
-Compare two texts and visualize differences.
+Compare two inputs — pasted text **or** uploaded files — and visualize the differences.
 
 ### Usage
 
-1. Enter **Text 1** (original)
-2. Enter **Text 2** (modified)
-3. View highlighted diff
+1. On each side, paste text **or** click **Upload file**
+2. Click **Compare**
+3. Readable inputs show an inline highlighted diff; binary files show a checksum comparison
 
 ### Features
 
+- Each side is a textarea **or** an uploaded file
 - Two input panes, with a single inline (unified) highlighted result
-- Additions highlighted in green
-- Deletions highlighted in red
-- Based on diff-match-patch algorithm
+- Additions highlighted in green, deletions in red (diff-match-patch)
+- **File upload with a binary fallback:** readable text (valid UTF-8, no NUL byte)
+  is diffed inline; a **binary/unreadable file** is not rendered — instead the tool
+  reports it is not readable and compares both files by **SHA-256 checksum**, with
+  a clear "identical / differ" verdict and each file's checksum
+- **Security:** each file is capped at **10 MiB** (enforced server-side and mirrored
+  in the browser); binary content is never rendered; diff output is HTML-escaped
 
 ### API
 
 ```protobuf
 rpc Diff(DiffRequest) returns (DiffResponse);
+rpc DiffFiles(DiffFilesRequest) returns (DiffFilesResponse);
 
 message DiffRequest {
   string text1 = 1;
@@ -31,6 +37,22 @@ message DiffRequest {
 
 message DiffResponse {
   string diff_html = 1;
+}
+
+message DiffFilesRequest {
+  bytes file1 = 1;
+  bytes file2 = 2;
+}
+
+message DiffFilesResponse {
+  bool   is_text         = 1;  // both files readable → diff_html is populated
+  string diff_html       = 2;
+  string checksum1       = 3;  // SHA-256 hex
+  string checksum2       = 4;
+  bool   checksums_match = 5;
+  string checksum_algo   = 6;  // "SHA-256"
+  string message         = 7;  // shown on the binary/checksum path
+  string error           = 8;
 }
 ```
 
