@@ -51,21 +51,22 @@ curl -s http://localhost:8090/mcp \
 
 ## Tools
 
-All tools are pure, offline computations with **no side effects** (no filesystem,
-no network, no state changes):
+Around **70 tools** are exposed. All are pure, offline computations with **no
+side effects** (no filesystem writes, no network, no server-state changes).
+Binary/file RPCs and the stateful custom-dictionary RPCs are intentionally
+excluded. Call `tools/list` for the authoritative, self-describing catalog with
+input schemas; the categories below summarize what's available.
 
-| Tool | Description |
-| ---- | ----------- |
-| `calculate_hash` | MD5 / SHA-1 / SHA-256 / SHA-512 / bcrypt hash of text |
-| `hmac_generate` | HMAC of a message with a secret key |
-| `generate_uuid` | UUIDs (versions 1–8) |
-| `base64_encode` / `base64_decode` | Base64 encode/decode (decode reports the detected MIME type) |
-| `url_encode` / `url_decode` | URL/percent encode/decode |
-| `base_convert` | Convert a number between bases (2, 8, 10, 16, 64) |
-| `json_format` | Pretty-print, minify, or sort-keys JSON |
-| `jwt_decode` | Decode a JWT header + payload (signature **not** verified) |
-| `slugify` | Turn text into a URL-safe slug |
-| `text_diff` | Inline (unified) diff of two texts, as HTML |
+| Category | Tools |
+| -------- | ----- |
+| Hashing & crypto | `calculate_hash`, `hmac_generate`, `caesar_cipher`, `otp_generate`, `otp_validate`, `basic_auth_generate`, `generate_rsa_keypair` |
+| Encoding | `base64_encode`, `base64_decode`, `url_encode`, `url_decode`, `html_encode`, `html_decode`, `base_convert`, `text_encode`, `morse_code`, `nato_phonetic` |
+| Data & formats | `convert` (JSON/YAML/XML/TOML/CSV), `validate_data`, `json_format`, `json_to_go`, `sql_format`, `markdown_to_html`, `html_to_markdown` |
+| Text | `text_diff`, `text_inspect`, `text_manipulate`, `text_replace`, `regex_test`, `case_convert`, `string_escape`, `string_obfuscate`, `hidden_chars`, `text_similarity`, `token_count`, `spell_check`, `slugify`, `numeronym`, `list_process` |
+| Network & web | `ip_calc`, `ipv4_convert`, `ipv4_range_expand`, `url_parse`, `user_agent_parse`, `mime_lookup`, `http_status_search`, `chmod_calc` |
+| Math, units & dates | `math_eval`, `percentage_calc`, `temp_convert`, `unit_convert`, `date_diff`, `date_add`, `date_format`, `date_info`, `time_convert`, `leap_year` |
+| Generators | `generate_uuid`, `ulid_generate`, `generate_password`, `generate_port`, `generate_mac`, `generate_lorem` |
+| Dev & misc | `jwt_decode`, `cert_parse`, `cron_explain`, `docker_run_to_compose`, `git_cheat_sheet`, `color_convert`, `svg_optimize` |
 
 ## Security & guardrails
 
