@@ -10,6 +10,7 @@ Welcome to the **PrivUtil** documentation. This wiki covers everything you need 
 - [Installation](Installation)
 - [Quick Start](Quick-Start)
 - [Configuration](Configuration)
+- [MCP Server (AI agents)](MCP-Server)
 
 ### User Guide
 

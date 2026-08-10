@@ -5,6 +5,7 @@
 - [Quick Start](Quick-Start)
 - [Configuration](Configuration)
 - [Service Configuration](Service-Configuration)
+- [MCP Server (AI agents)](MCP-Server)
 
 **User Guide**
 

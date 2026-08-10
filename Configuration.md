@@ -10,6 +10,7 @@ PrivUtil can be configured via CLI flags or environment variables.
 | `--host`          | `127.0.0.1`                                         | Host/IP to bind to (loopback; use `0.0.0.0` for all interfaces)   |
 | `--allowed-hosts` | `` (empty)                                          | Comma-separated extra `Host` header values to accept (LAN/domain) |
 | `--custom-dict`   | `<user-config-dir>/privutil/custom-dictionary.txt` | Spellchecker custom-dictionary file (empty disables persistence)  |
+| `--mcp`           | `true`                                             | Serve the in-process MCP endpoint at `/mcp` for local LLM agents  |
 | `--log-level`     | `info`                                             | Log verbosity: `debug` or `info` only                             |
 | `--version`       | -                                                  | Print version and exit                                            |
 | `--help`          | -                                                  | Show help message                                                 |
@@ -54,6 +55,7 @@ Environment variables serve as fallbacks when flags aren't provided.
 | `HOST`          | `--host`          |
 | `ALLOWED_HOSTS` | `--allowed-hosts` |
 | `CUSTOM_DICT`   | `--custom-dict`   |
+| `MCP`           | `--mcp`           |
 | `LOG_LEVEL`     | `--log-level`     |
 
 ### Example
