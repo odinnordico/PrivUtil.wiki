@@ -49,6 +49,10 @@ make build-web
 # Output: web/dist/
 ```
 
+Vite copies `web/public/` (app icons, `site.webmanifest`, `theme.js`) into
+`web/dist/` unchanged; those files then get embedded in the Go binary. See
+[Static Assets](Architecture#static-assets).
+
 ### `make build-go`
 
 Build only the backend (requires `web/dist` to exist).
